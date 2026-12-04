@@ -1,0 +1,18 @@
+{
+    pedidos: {
+        huerta:{
+            producto1: 4,
+            producto2: 3,
+            producto3: 8
+            },
+        fabrica:{
+            producto4: 10,
+            producto5: 10,
+            producto6: 9
+        },
+        proveedor_1: {
+            producto7: 12,
+            producto8: 10
+        }
+    }
+}
