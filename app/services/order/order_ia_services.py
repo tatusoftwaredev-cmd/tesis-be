@@ -4,7 +4,8 @@ from database.db_manager import SessionLocal
 from database.models.product.product_model import ProductModel
 from database.models.stock.stock_model import StockModel
 from database.models.order.order_model import OrderModel
-from tf_model.model_manager import ModelManager
+from database.models.supplier.supplier_model import SupplierModel
+from tf_model.model_instance import model_manager
 from tf_model.data_processor import (
     process_features_for_product,
     get_weather_features,
@@ -93,11 +94,11 @@ def generate_order_suggestions(
         else date.today()
     )
 
-    manager = ModelManager(input_dim=14)
-    if not manager.load():
-        _, status = train_order_model()
-        if status != 200 or not manager.load():
-            return {"error": "No se pudo inicializar ni entrenar el modelo de IA."}, 500
+    if not model_manager.is_trained:
+        if not model_manager.load():
+            _, status = train_order_model()
+            if status != 200 or not model_manager.load():
+                return {"error": "No se pudo inicializar ni entrenar el modelo de IA."}, 500
 
     with SessionLocal() as db:
         query = db.query(ProductModel)
@@ -105,7 +106,10 @@ def generate_order_suggestions(
         if group_ids:
             query = query.filter(ProductModel.group_id.in_(group_ids))
         if supplier_ids:
-            query = query.filter(ProductModel.suppliers.any(ProductModel.suppliers.property.mapper.class_.id.in_(supplier_ids)))
+            if supplier_ids:
+                query = query.filter(
+                    ProductModel.suppliers.any(SupplierModel.id.in_(supplier_ids))
+                )
 
         products = query.all()
         if not products:
@@ -120,7 +124,7 @@ def generate_order_suggestions(
             vec = process_features_for_product(db, p, target_date, weather_cache=weather_today)
             features_batch.append(vec)
 
-        raw_predictions = manager.predict(features_batch)
+        raw_predictions = model_manager.predict(features_batch)
 
         suggestions = []
         for product, raw_pred in zip(products, raw_predictions):
