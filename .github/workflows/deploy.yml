@@ -21,4 +21,4 @@ jobs:
             cd /home/ec2-user/tesis-be
             git pull origin main
             pip install -r requirements.txt
-            sudo systemctl restart tesis-backend
+            sudo systemctl restart tesis
