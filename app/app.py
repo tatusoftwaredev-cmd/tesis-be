@@ -23,8 +23,15 @@ from flask_cors import CORS
 
 database_init()
 app = Flask(__name__)
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
-CORS(app, resources={r"/*": {"origins": FRONTEND_URL}}, supports_credentials=True)
+FRONTEND_URL = os.getenv("FRONTEND_URL", "https://d3qcadr2ljphyx.cloudfront.net")
+CORS(app, resources={r"/*": {
+    "origins": [
+        "https://tesis-fe.amplify.app",
+        "https://d3qcadr2ljphyx.cloudfront.net"
+    ],
+    "methods": ["GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
+    "allow_headers": ["Content-Type", "Authorization"]
+}}, supports_credentials=True)
 
 
 # Registramos el blueprint
